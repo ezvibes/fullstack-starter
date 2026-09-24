@@ -13,6 +13,7 @@ We have documented the entire platform design across five highly detailed markdo
 3.  **[Product UX & UI Discovery](./ui-ux-discovery.md)**: Outlines our visual design, multi-persona logins, interactive checklists, dynamic system health indicators, and collapsible "Agent Thoughts" execution accordions.
 4.  **[Employee Workflows & Case Studies](./employee-issue-workflows.md)**: Details three real-world production-grade diagnostic case studies (VPN certificates, slow DB indexes, and AI model hallucinations) with exact troubleshooting scripts and automated cognitive learning sweeps.
 5.  **[The Basketball Playbook](./swish-basketball-playbook.md)**: Defines our tasteful sports-themed branding overlay. It translates dry IT terminology (layups, free throws, three-pointers, and slam dunks) into engaging visual milestones.
+6.  **[Reliability, Maintainability & Terraform Spec](./reliability-terraform-spec.md)**: Details our approach to modular agent/skill decoupling and specifies our production IaC Terraform configuration for automated database extension setups, secure subnets, and serverless ECS containers.
 
 ---
 

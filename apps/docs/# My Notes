@@ -1,0 +1,106 @@
+# Architectural Decision Records (ADRs) - Swish ITSM Agent
+
+This document outlines the core architectural choices, rationales, and the implementation checklist for **Swish**, the intelligent IT Service Management troubleshooting assistant.
+
+---
+
+## ADR 1: Secure Server-Side Agent Loop (Backend-driven Orchestration)
+
+### Context & Problem
+The Swish agent needs to securely communicate with Anthropic's Claude API using an `ANTHROPIC_API_KEY`. Running LLM tool-calling loops directly in the browser introduces high security risks (API key exposure) and degrades frontend performance due to multiple round-trips for tool invocation.
+
+### Decision
+We will orchestrate the LLM tool-calling loop entirely on the NestJS backend inside a dedicated `ClaudeService`. 
+- The Vue 3 frontend will send the chat history and the latest user message to a single backend endpoint (`POST /api/v1/swish/chat`).
+- The backend will coordinate with the Claude API, execute tools locally against the database or simulated search engine, feed tool outputs back to Claude, and return the final solution alongside a sequential execution trace.
+
+### Rationale
+- **Security**: The Anthropic API key remains safely stored in the backend environment (`.env`).
+- **Simplicity**: The frontend does not need to know how to execute database queries or search functions; it only handles UI rendering.
+- **Auditing**: Easily log, trace, and monitor tool usage on the server.
+
+### Status
+🟢 **Approved**
+
+---
+
+## ADR 2: High-Fidelity Simulated Web Search
+
+### Context & Problem
+To troubleshoot issues that fall outside internal documentation (e.g., Windows 11 updates, public SaaS outages), the agent must search the web. Scraping public search engines (like DuckDuckGo HTML) is brittle, slow, prone to IP blocks, and increases latency.
+
+### Decision
+We will implement a lightweight, deterministic simulated search system inside `SearchService`. 
+- It will match key terms in the query and dynamically compile structured, realistic troubleshooting search results.
+- If no matches exist, it will use heuristic templates to synthesize a plausible technical search card.
+
+### Rationale
+- **Reliability**: Eliminates HTTP failures, scraper blocking, and rate-limiting during demos.
+- **Latency**: Reduces search latency from seconds to milliseconds, making the agent feel snappy.
+- **Showcase Power**: Fully demonstrates Claude's capability to conditionally select and call the `search_web` tool when internal KB documents or historical tickets yield no answers.
+
+### Status
+🟢 **Approved**
+
+---
+
+## ADR 3: PostgreSQL Document & Incident Store
+
+### Context & Problem
+The system digests PDF knowledge guides and CSV historical incident logs. Loading entire raw documents directly into the LLM context is cost-prohibitive, exceeds token limits, and causes severe performance degradation.
+
+### Decision
+We will parse uploaded PDFs and CSVs on-the-fly and save their structured data into PostgreSQL tables using TypeORM.
+- **PDFs**: Extracted clean text content is saved in `knowledge_document` with metadata.
+- **CSVs**: Mapped headers (ticket ID, title, description, category, resolution) are stored as individual rows in the `ticket` table.
+- Claude's tools (`search_knowledge_base` and `search_historical_incidents`) will execute standard SQL/TypeORM queries against these tables.
+
+### Rationale
+- **Efficiency**: Keeps the prompt context window small and cost-effective.
+- **Robustness**: Supports rapid searching, indexing, and persistent storage across server restarts.
+
+### Status
+🟢 **Approved**
+
+---
+
+## ADR 4: Visual "Agent Thoughts" Audit Trail
+
+### Context & Problem
+End-users of AI agents often experience a "black box" problem where they do not know if the agent is hallucinating or using trusted company data to solve their issues.
+
+### Decision
+The backend response payload (`ChatResponseDto`) will include a detailed, sequential audit log of every tool Claude invoked before formulating its final answer. The Vue 3 frontend will render these as a dynamic, interactive progress chain (e.g., *“🔍 Searching internal KB...”* -> *“Found 0 matches”* -> *“🎫 Checking historical incidents...”* -> *“Found ticket INC-101”*).
+
+### Rationale
+- **Trust & Transparency**: Demonstrates to workers exactly which approved internal sources were checked to solve their problem.
+- **Agentic Showcase**: Visually highlights the active multi-step reasoning capabilities of the agent.
+
+### Status
+🟢 **Approved**
+
+---
+
+## Implementation Checklist
+
+### Phase 1: Shared Interfaces & Data Structures
+- [ ] Define `ChatHistoryItem`, `TicketDto`, `KbDocumentDto`, `SwishStatusDto`, and `ChatResponseDto` in `packages/contracts/src/index.ts`.
+
+### Phase 2: Database Entities & Schema
+- [ ] Create `TicketEntity` in `apps/api/src/db/entities/ticket.entity.ts`.
+- [ ] Create `KnowledgeDocumentEntity` in `apps/api/src/db/entities/knowledge-document.entity.ts`.
+- [ ] Update `AppModule` database configuration to register the new entities.
+
+### Phase 3: Core Backend Services (`apps/api/src/swish`)
+- [ ] **Document Service (`DocumentService`)**: Implement CSV processing, PDF text extraction (`pdf-parse`), and an automated `seedDefaultData()` function.
+- [ ] **Search Service (`SearchService`)**: Create the simulated web search system with quick template lookups.
+- [ ] **Claude Service (`ClaudeService`)**: Code the tool-calling loop with `@anthropic-ai/sdk`, mapping `search_knowledge_base`, `search_historical_incidents`, and `search_web`.
+
+### Phase 4: Controller & Integration
+- [ ] Create `SwishController` with standard versioning `v1` and expose endpoints for uploads, chat, seeding, and status.
+- [ ] Combine services into a NestJS `SwishModule` and import it into `AppModule`.
+
+### Phase 5: Frontend Dashboard (`apps/web`)
+- [ ] Build a split-screen dashboard layout in `apps/web/src/App.vue` with:
+  - **Left**: Dynamic Chat panel with query suggestion chips.
+  - **Right**: File uploads, seeding controller, service status checkers, and live "Agent Thoughts" collapsible tool execution panels.
