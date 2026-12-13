@@ -13,6 +13,7 @@ cp .env.example .env
 # Set POSTGRES_PASSWORD and DATABASE_URL in .env before continuing.
 npm ci
 npm run db:up
+npm run doctor
 npm run dev
 ```
 
@@ -81,4 +82,5 @@ Review and update dependencies before a production launch. The template contains
 
 `npm test` runs API contract/configuration tests with a mocked database.
 `npm run build` compiles shared contracts, API, and Vue.
-For a live database check, run Compose and request /health/ready and /api/v1/status.
+`npm run doctor` checks local tooling, required environment variables, Docker, and a live PostgreSQL query without printing variable values.
+For a live database check, run Compose, build the app, then run `npm run test:smoke`. GitHub Actions runs `npm run check` and the live smoke check on pushes and pull requests.

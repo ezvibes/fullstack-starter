@@ -29,10 +29,11 @@ test -f .env || cp .env.example .env
 # Set POSTGRES_PASSWORD and DATABASE_URL in .env before continuing.
 npm ci
 npm run db:up
+npm run doctor
 npm run dev
 ```
 
-The Vue app runs at `http://localhost:5173`; the NestJS API runs at `http://localhost:3001`. Run `npm run check` for the existing API tests and TypeScript/Vue builds. Docker Compose setup and further starter instructions are in the [starter guide](docs/fullstack-starter.md).
+The Vue app runs at `http://localhost:5173`; the NestJS API runs at `http://localhost:3001`. `npm run doctor` reports setup gaps without printing environment values. Run `npm run check` for the existing API tests and TypeScript/Vue builds. After building and starting PostgreSQL, run `npm run test:smoke` to check the live API and database together. GitHub Actions runs both checks on pushes and pull requests. Docker Compose setup and further starter instructions are in the [starter guide](docs/fullstack-starter.md).
 
 The supplied `check_submission.py` is available at the repository root. Run it as the final submission check during the recorded implementation session, after the required deliverables exist. It has not been run as part of this preparation.
 
@@ -44,7 +45,7 @@ Document the actual extraction, matching, review, and output approach here after
 
 ## Evaluation
 
-The starter's `npm run check` passed: four API tests and builds for the contracts, API, and web app. `outputs/` is an empty scaffold and `evaluation/results.json` contains an empty object; no Ridgeline output files or evaluation results have been produced. Record the pipeline evaluation method, results, and limitations here once they exist.
+The starter's `npm run check` passed: four API tests and builds for the contracts, API, and web app. The separate smoke command checks the real PostgreSQL connection. `outputs/` is an empty scaffold and `evaluation/results.json` contains an empty object; no Ridgeline output files or evaluation results have been produced. Record the pipeline evaluation method, results, and limitations here once they exist.
 
 The submission checker validates the format of deliverables. It does not establish answer correctness; review its report and the generated submission archive before submitting.
 
