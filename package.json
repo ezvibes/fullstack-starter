@@ -14,7 +14,7 @@
     "dev:api": "npm run dev -w @starter/api",
     "dev:web": "npm run dev -w @starter/web",
     "build": "npm run build -w @starter/contracts && npm run build -w @starter/api && npm run build -w @starter/web",
-    "test": "npm run test -w @starter/api",
+    "test": "npm run build -w @starter/contracts && npm run test -w @starter/api",
     "start": "npm run start -w @starter/api",
     "db:up": "docker compose up -d postgres",
     "db:migrate": "npm run migration:run -w @starter/api",
@@ -22,10 +22,10 @@
     "test:smoke": "node scripts/smoke.mjs",
     "docker:up": "docker compose up --build -d",
     "docker:down": "docker compose down",
-    "check": "npm test && npm run build"
+    "check": "npm run build && npm run test -w @starter/api"
   },
   "devDependencies": {
-    "typescript": "5.9.3",
-    "concurrently": "9.2.1"
+    "concurrently": "9.2.5",
+    "typescript": "5.9.3"
   }
 }
