@@ -13,7 +13,7 @@ The reusable starter guide is in [docs/fullstack-starter.md](docs/fullstack-star
 | Item | Current state |
 | --- | --- |
 | Node.js, TypeScript, npm, Python | Verified: Node 22.22.1, TypeScript 5.9.3, npm 11.13.0, Python 3.14.5 |
-| Git remote | `origin` points to the GitHub repository above; push access must be verified |
+| Git remote | `origin` points to the GitHub repository above; push access verified |
 | Data pack and submission checker | Present in the repository |
 | Environment | `.env` is ignored and currently has no configured variables; `.env.example` lists the two required variable names without values |
 | AI interaction log | `.chat-history/log.md` is initialized; the supplied logging prompt has not been submitted or configured |
