@@ -16,7 +16,7 @@ The reusable starter guide is in [docs/fullstack-starter.md](docs/fullstack-star
 | Git remote | `origin` points to the GitHub repository above; push access verified |
 | Data pack and submission checker | Present in the repository |
 | Environment | `.env` is ignored and currently has no configured variables; `.env.example` lists the two required variable names without values |
-| AI interaction log | `.chat-history/log.md` is initialized; the supplied logging prompt has not been submitted or configured |
+| AI interaction log | `AGENTS.md` configures Codex to append to `.chat-history/log.md` after each response |
 | Screen recording, microphone, visible clock | Require manual verification before implementation begins |
 | Quote-processing pipeline | Not implemented; `outputs/` and `evaluation/results.json` are placeholders |
 
